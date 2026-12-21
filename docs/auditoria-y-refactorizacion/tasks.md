@@ -24,7 +24,7 @@
 - [X] T013 Refactorizar `src/app.js` como factory pura (`createApp` + `app`) con `helmet`, `x-powered-by` deshabilitado, CORS allowlist, límite JSON `10kb`, `GET /health`, rate limiters, rutas, `404` y `errorHandler`
 - [X] T014 Refactorizar `src/tests/setup.js` con `mongodb-memory-server` y eliminar suites legacy (`src/tests/app.test.js`, `src/tests/auth.test.js`, `src/tests/users.test.js`)
 - [X] T015 [P] Escribir tests unitarios de configuración y entorno en `src/tests/unit/env.test.js`
-- [ ] T016 [P] Escribir tests unitarios del modelo `User` en `src/tests/unit/userModel.test.js`
+- [X] T016 [P] Escribir tests unitarios del modelo `User` en `src/tests/unit/userModel.test.js`
 - [ ] T017 [P] Escribir tests unitarios del manejador de errores en `src/tests/unit/errorHandler.test.js`
 
 ## Fase 3: US1 — Autenticación segura y protección de credenciales
