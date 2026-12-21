@@ -16,7 +16,7 @@
 
 - [X] T006 Crear módulo de carga y validación fail-fast de entorno en `src/config/env.js`
 - [X] T007 [P] Refactorizar conexión/desconexión sin silenciar errores en `src/config/mongo.js`
-- [ ] T008 [P] Crear clase de error operacional en `src/utils/appError.js`
+- [X] T008 [P] Crear clase de error operacional en `src/utils/appError.js`
 - [ ] T009 [P] Crear manejador centralizado de errores y 404 en `src/middlewares/errorHandler.js`
 - [ ] T010 Refactorizar esquema `User` con `select: false`, longitudes, normalización `trim` + `lowercase`, hook `pre('save')` y serialización `toJSON`/`toObject` en `src/models/nosql/user.js`
 - [ ] T011 [P] Crear limitadores general (`/api`) y estricto (`/api/auth`) configurables por entorno en `src/middlewares/rateLimiter.js`
