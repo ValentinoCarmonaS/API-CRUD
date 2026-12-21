@@ -155,7 +155,7 @@ paginan/filtran `GET /api/users`.
       y cobertura global >= 85% incluyendo `src/config/`
 - [x] T042 Ejecutar revisión de consistencia cruzada contra `FR-001`–`FR-025` y
       `SC-001`–`SC-008` de `docs/auditoria-y-refactorizacion/spec.md`
-- [ ] T043 Cerrar checklist, hacer push de `refactor/audit-and-hardening` y
+- [x] T043 Cerrar checklist, hacer push de `refactor/audit-and-hardening` y
       abrir Pull Request hacia `main`
 
 ## Grafo de dependencias
