@@ -1,11 +1,16 @@
 const express = require('express');
-const router = express.Router();
+const {
+	authenticate,
+	authorizeRoles,
+	authorizeAdminOrSelf
+} = require('../middlewares/auth');
 const {
 	validateUserId,
-	validateUserInfo,
-	validateUserCreation
+	validateCreateUser,
+	validatePutUser,
+	validatePatchUser,
+	validateListUsersQuery
 } = require('../middlewares/validateUser');
-const { authenticate } = require('../middlewares/auth');
 const {
 	createUser,
 	readUsers,
@@ -14,18 +19,51 @@ const {
 	deleteUser
 } = require('../controllers/users');
 
-// ALL http://localhost:3000/api/users GET, POST, PUT, DELETE
+const router = express.Router();
 
-router.put('/:id', authenticate, validateUserId, validateUserInfo, updateUser); // Update a user by ID
-router.delete('/:id', authenticate, validateUserId, deleteUser); // Delete a user by ID
 router.post(
 	'/',
 	authenticate,
-	validateUserInfo,
-	validateUserCreation,
+	authorizeRoles('admin'),
+	validateCreateUser,
 	createUser
-); // Create a new user
-router.get('/:id', authenticate, validateUserId, readUser); // Read a user by ID
-router.get('/', authenticate, readUsers); // Read all users
+);
+router.get(
+	'/',
+	authenticate,
+	authorizeRoles('admin'),
+	validateListUsersQuery,
+	readUsers
+);
+router.get(
+	'/:id',
+	authenticate,
+	validateUserId,
+	authorizeAdminOrSelf,
+	readUser
+);
+router.put(
+	'/:id',
+	authenticate,
+	validateUserId,
+	authorizeAdminOrSelf,
+	validatePutUser,
+	updateUser
+);
+router.patch(
+	'/:id',
+	authenticate,
+	validateUserId,
+	authorizeAdminOrSelf,
+	validatePatchUser,
+	updateUser
+);
+router.delete(
+	'/:id',
+	authenticate,
+	validateUserId,
+	authorizeAdminOrSelf,
+	deleteUser
+);
 
 module.exports = router;
