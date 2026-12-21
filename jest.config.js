@@ -10,7 +10,7 @@ module.exports = {
 	maxWorkers: 1,
 	collectCoverage: true,
 	coverageDirectory: 'coverage',
-	coverageProvider: 'v8',
+	coverageProvider: 'babel',
 	coveragePathIgnorePatterns: ['/node_modules/', '/src/tests/'],
 	coverageThreshold: {
 		global: {
