@@ -59,6 +59,8 @@ describe('MongoDB configuration', () => {
 					'readyState',
 					originalReadyState
 				);
+			} else {
+				delete mongoose.connection.readyState;
 			}
 		}
 	});
@@ -86,6 +88,8 @@ describe('MongoDB configuration', () => {
 					'readyState',
 					originalReadyState
 				);
+			} else {
+				delete mongoose.connection.readyState;
 			}
 		}
 	});
