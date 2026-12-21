@@ -32,7 +32,7 @@
 **Criterio de prueba independiente**: registro, login y autenticación con JWT funcionan sin exponer `password` ni `_id`, normalizan emails de forma idéntica, rechazan operadores NoSQL y verifican existencia del usuario en DB.
 
 - [X] T018 [US1] Implementar validadores estrictos con `.isString()`, política de contraseña (8-72 caracteres, letra y número) y normalización `trim` + `toLowerCase` para registro y login en `src/middlewares/validateUser.js`
-- [ ] T019 [US1] Refactorizar `authenticate` en `src/middlewares/auth.js` para verificar JWT con algoritmo `HS256`, comprobar existencia del usuario en DB y adjuntar `req.user` con rol vigente
+- [X] T019 [US1] Refactorizar `authenticate` en `src/middlewares/auth.js` para verificar JWT con algoritmo `HS256`, comprobar existencia del usuario en DB y adjuntar `req.user` con rol vigente
 - [ ] T020 [US1] Refactorizar `registerUser` y `loginUser` en `src/controllers/auth.js` con allowlist explícita, `role: 'user'` forzado, `.select('+password')`, sin consulta duplicada y sin `password` ni `_id` en respuesta
 - [ ] T021 [US1] Conectar validadores en orden correcto y eliminar `express.json()` redundante en `src/routes/auth.js`
 - [ ] T022 [P] [US1] Escribir tests unitarios de `authenticate` en `src/tests/unit/authMiddleware.test.js`
