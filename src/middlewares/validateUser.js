@@ -178,7 +178,9 @@ const validateListUsersQuery = [
 	query('page')
 		.optional()
 		.isInt({ min: 1 })
-		.withMessage('Page must be an integer greater than or equal to 1')
+		.withMessage(
+			'Page must be an integer greater than or equal to 1'
+		)
 		.toInt(),
 	query('limit')
 		.optional()

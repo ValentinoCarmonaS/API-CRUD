@@ -17,12 +17,12 @@ describe('User model', () => {
 
 		expect(persisted.password).not.toBe('Password1');
 		expect(persisted.password).toMatch(/^\$2[aby]\$10\$/);
-		await expect(persisted.comparePassword('Password1')).resolves.toBe(
-			true
-		);
-		await expect(persisted.comparePassword('WrongPass1')).resolves.toBe(
-			false
-		);
+		await expect(
+			persisted.comparePassword('Password1')
+		).resolves.toBe(true);
+		await expect(
+			persisted.comparePassword('WrongPass1')
+		).resolves.toBe(false);
 	});
 
 	it('should exclude password by default in queries', async () => {
@@ -125,11 +125,11 @@ describe('User model', () => {
 		const persisted = await usersModel
 			.findById(user.id)
 			.select('+password');
-		await expect(persisted.comparePassword('OldPassword1')).resolves.toBe(
-			false
-		);
-		await expect(persisted.comparePassword('NewPassword2')).resolves.toBe(
-			true
-		);
+		await expect(
+			persisted.comparePassword('OldPassword1')
+		).resolves.toBe(false);
+		await expect(
+			persisted.comparePassword('NewPassword2')
+		).resolves.toBe(true);
 	});
 });

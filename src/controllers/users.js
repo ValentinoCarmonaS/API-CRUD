@@ -374,9 +374,7 @@ const updateUser = async (req, res, next) => {
 			return next(new AppError('User not found', 404));
 		}
 
-		if (
-			Object.prototype.hasOwnProperty.call(req.body, 'email')
-		) {
+		if (Object.prototype.hasOwnProperty.call(req.body, 'email')) {
 			const normalizedEmail = normalizeEmailValue(
 				req.body.email
 			);

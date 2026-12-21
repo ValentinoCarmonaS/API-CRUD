@@ -81,7 +81,11 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/register",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "auth", "register"]
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
 						}
 					}
 				},
@@ -123,7 +127,11 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "auth", "login"]
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
 						}
 					}
 				}
@@ -221,7 +229,10 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/users?page=1&limit=10",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users"],
+							"path": [
+								"api",
+								"users"
+							],
 							"query": [
 								{
 									"key": "page",
@@ -271,7 +282,11 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/users/{{userId}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "{{userId}}"]
+							"path": [
+								"api",
+								"users",
+								"{{userId}}"
+							]
 						}
 					}
 				},
@@ -320,7 +335,11 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/users/{{userId}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "{{userId}}"]
+							"path": [
+								"api",
+								"users",
+								"{{userId}}"
+							]
 						}
 					}
 				},
@@ -369,7 +388,11 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/users/{{userId}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "{{userId}}"]
+							"path": [
+								"api",
+								"users",
+								"{{userId}}"
+							]
 						}
 					}
 				},
@@ -408,7 +431,11 @@
 						"url": {
 							"raw": "{{baseUrl}}/api/users/{{userId}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "{{userId}}"]
+							"path": [
+								"api",
+								"users",
+								"{{userId}}"
+							]
 						}
 					}
 				}

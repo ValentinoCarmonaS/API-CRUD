@@ -90,7 +90,9 @@ describe('Environment configuration', () => {
 					NODE_ENV: 'development',
 					JWT_SECRET: 'dev-secret'
 				})
-			).toThrow('DB_URI is required outside the test environment');
+			).toThrow(
+				'DB_URI is required outside the test environment'
+			);
 		});
 
 		it('should pass in test without DB_URI when JWT_SECRET is set', () => {

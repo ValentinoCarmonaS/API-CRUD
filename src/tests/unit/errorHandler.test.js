@@ -68,7 +68,10 @@ describe('Error handling middlewares', () => {
 		});
 
 		it('should handle generic duplicate key error (11000) with 409', () => {
-			const err = { code: 11000, keyPattern: { username: 1 } };
+			const err = {
+				code: 11000,
+				keyPattern: { username: 1 }
+			};
 			const res = createMockRes();
 
 			errorHandler(err, {}, res, jest.fn());
@@ -135,13 +138,20 @@ describe('Error handling middlewares', () => {
 				400,
 				[{ field: 'email', message: 'Required' }]
 			);
-			errorHandler(validationErr, {}, resWithErrors, jest.fn());
+			errorHandler(
+				validationErr,
+				{},
+				resWithErrors,
+				jest.fn()
+			);
 
 			expect(resWithErrors.status).toHaveBeenCalledWith(400);
 			expect(resWithErrors.json).toHaveBeenCalledWith({
 				success: false,
 				message: 'Validation failed',
-				errors: [{ field: 'email', message: 'Required' }]
+				errors: [
+					{ field: 'email', message: 'Required' }
+				]
 			});
 
 			const resSimple = createMockRes();
@@ -160,12 +170,17 @@ describe('Error handling middlewares', () => {
 			const err = new Error('Sensitive DB credential leak');
 
 			try {
-				for (const env of ['production', 'development']) {
+				for (const env of [
+					'production',
+					'development'
+				]) {
 					process.env.NODE_ENV = env;
 					const res = createMockRes();
 					errorHandler(err, {}, res, jest.fn());
 
-					expect(res.status).toHaveBeenCalledWith(500);
+					expect(res.status).toHaveBeenCalledWith(
+						500
+					);
 					expect(res.json).toHaveBeenCalledWith({
 						success: false,
 						message: 'Internal Server Error'

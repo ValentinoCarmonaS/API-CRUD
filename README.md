@@ -16,10 +16,10 @@ self-contained **Jest + Supertest** testing with `mongodb-memory-server`.
   uniform email normalization (`trim` + `lowercase`), and `HS256` JWTs verified
   against the database on every request.
 - **Authorization (RBAC)**:
-  - `admin` can create, list, read, update, change roles, and delete users.
-  - `user` can only read, update (without changing `role`), and delete their own
-    account.
-  - The last remaining `admin` cannot be demoted or deleted (`409 Conflict`).
+     - `admin` can create, list, read, update, change roles, and delete users.
+     - `user` can only read, update (without changing `role`), and delete their
+       own account.
+     - The last remaining `admin` cannot be demoted or deleted (`409 Conflict`).
 - **Security hardening**: `helmet`, strict CORS allowlist, `10kb` JSON payload
   limit, configurable rate limiting (general and auth-strict), fail-fast
   environment validation, sanitized production errors, and non-root Node 22
@@ -39,74 +39,75 @@ self-contained **Jest + Supertest** testing with `mongodb-memory-server`.
 
 1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/ValentinoCarmonaS/API-CRUD.git
-   cd API-CRUD
-   ```
+      ```bash
+      git clone https://github.com/ValentinoCarmonaS/API-CRUD.git
+      cd API-CRUD
+      ```
 
 2. Install dependencies:
 
-   ```bash
-   npm install
-   ```
+      ```bash
+      npm install
+      ```
 
 3. Copy `.env.example` to `.env` and fill in your values:
 
-   ```bash
-   cp .env.example .env
-   ```
+      ```bash
+      cp .env.example .env
+      ```
 
 ## Environment variables
 
-| Variable               | Required                    | Default                    | Description                                              |
-| ---------------------- | --------------------------- | -------------------------- | -------------------------------------------------------- |
-| `PORT`                 | No                          | `3000`                     | HTTP listening port                                      |
-| `NODE_ENV`             | No                          | `development`              | `development`, `test`, or `production`                   |
-| `DB_URI`               | Yes (outside `test`)        | -                          | MongoDB connection string                                |
-| `JWT_SECRET`           | Yes (32+ chars in `prod`)   | -                          | Secret key for signing/verifying HS256 JWTs              |
-| `JWT_EXPIRES_IN`       | No                          | `1h`                       | JWT expiration duration                                  |
-| `CORS_ORIGIN`          | No                          | `""`                       | Comma-separated allowlist of allowed origins             |
-| `APP_URL`              | No                          | `http://localhost:<PORT>`  | Base URL shown in OpenAPI/Swagger                        |
-| `RATE_LIMIT_ENABLED`   | No                          | `true` (`false` in `test`) | Enables or disables rate limiting                        |
-| `RATE_LIMIT_WINDOW_MS` | No                          | `900000`                   | Rate limiting window in milliseconds (15 minutes)        |
-| `RATE_LIMIT_MAX`       | No                          | `100`                      | Max requests per window on `/api`                        |
-| `AUTH_RATE_LIMIT_MAX`  | No                          | `10`                       | Max requests per window on `/api/auth`                   |
-| `ADMIN_NAME`           | Only for `seed:admin`       | -                          | Initial admin display name (2-50 chars)                  |
-| `ADMIN_EMAIL`          | Only for `seed:admin`       | -                          | Initial admin email                                      |
-| `ADMIN_PASSWORD`       | Only for `seed:admin`       | -                          | Initial admin password (8-72 chars, letter and a number) |
+| Variable               | Required                  | Default                    | Description                                              |
+| ---------------------- | ------------------------- | -------------------------- | -------------------------------------------------------- |
+| `PORT`                 | No                        | `3000`                     | HTTP listening port                                      |
+| `NODE_ENV`             | No                        | `development`              | `development`, `test`, or `production`                   |
+| `DB_URI`               | Yes (outside `test`)      | -                          | MongoDB connection string                                |
+| `JWT_SECRET`           | Yes (32+ chars in `prod`) | -                          | Secret key for signing/verifying HS256 JWTs              |
+| `JWT_EXPIRES_IN`       | No                        | `1h`                       | JWT expiration duration                                  |
+| `CORS_ORIGIN`          | No                        | `""`                       | Comma-separated allowlist of allowed origins             |
+| `APP_URL`              | No                        | `http://localhost:<PORT>`  | Base URL shown in OpenAPI/Swagger                        |
+| `RATE_LIMIT_ENABLED`   | No                        | `true` (`false` in `test`) | Enables or disables rate limiting                        |
+| `RATE_LIMIT_WINDOW_MS` | No                        | `900000`                   | Rate limiting window in milliseconds (15 minutes)        |
+| `RATE_LIMIT_MAX`       | No                        | `100`                      | Max requests per window on `/api`                        |
+| `AUTH_RATE_LIMIT_MAX`  | No                        | `10`                       | Max requests per window on `/api/auth`                   |
+| `ADMIN_NAME`           | Only for `seed:admin`     | -                          | Initial admin display name (2-50 chars)                  |
+| `ADMIN_EMAIL`          | Only for `seed:admin`     | -                          | Initial admin email                                      |
+| `ADMIN_PASSWORD`       | Only for `seed:admin`     | -                          | Initial admin password (8-72 chars, letter and a number) |
 
 ## Running the API
 
 - **Production mode**:
 
-  ```bash
-  npm start
-  ```
+     ```bash
+     npm start
+     ```
 
 - **Development mode (with reload)**:
 
-  ```bash
-  npm run dev
-  ```
+     ```bash
+     npm run dev
+     ```
 
 - **Seed the initial admin account (idempotent)**:
 
-  ```bash
-  npm run seed:admin
-  ```
+     ```bash
+     npm run seed:admin
+     ```
 
 - **With Docker**:
 
-  ```bash
-  make build
-  make up
-  ```
+     ```bash
+     make build
+     make up
+     ```
 
-  Stop containers with `make down`.
+     Stop containers with `make down`.
 
 ## Testing and formatting
 
-Run the full unit and integration suite (no external MongoDB or `.env` required):
+Run the full unit and integration suite (no external MongoDB or `.env`
+required):
 
 ```bash
 npm test
@@ -129,18 +130,23 @@ follow `{ success: false, message }` (with `errors: [{ field, message }]` on
 `password`.
 
 - **System**:
-  - `GET /health`: Service and database health status (`200` or `503`).
-  - `GET /api-docs`: Interactive Swagger UI documentation.
+     - `GET /health`: Service and database health status (`200` or `503`).
+     - `GET /api-docs`: Interactive Swagger UI documentation.
 - **Authentication** (public, rate-limited):
-  - `POST /api/auth/register`: Register a new user (always assigned `role: "user"`).
-  - `POST /api/auth/login`: Authenticate and receive a JWT.
+     - `POST /api/auth/register`: Register a new user (always assigned
+       `role: "user"`).
+     - `POST /api/auth/login`: Authenticate and receive a JWT.
 - **Users** (Bearer JWT required):
-  - `POST /api/users`: Create a user (`admin` only).
-  - `GET /api/users`: List users with `?page=1&limit=10&role=user|admin` (`admin` only).
-  - `GET /api/users/:id`: Fetch a user (`admin` or account owner).
-  - `PUT /api/users/:id`: Replace `name` and `email`; `password`/`role` optional (`admin` or owner; `role` is `admin`-only).
-  - `PATCH /api/users/:id`: Partially update at least one allowed field (`admin` or owner; `role` is `admin`-only).
-  - `DELETE /api/users/:id`: Delete a user (`admin` or owner; cannot delete the last `admin`).
+     - `POST /api/users`: Create a user (`admin` only).
+     - `GET /api/users`: List users with `?page=1&limit=10&role=user|admin`
+       (`admin` only).
+     - `GET /api/users/:id`: Fetch a user (`admin` or account owner).
+     - `PUT /api/users/:id`: Replace `name` and `email`; `password`/`role`
+       optional (`admin` or owner; `role` is `admin`-only).
+     - `PATCH /api/users/:id`: Partially update at least one allowed field
+       (`admin` or owner; `role` is `admin`-only).
+     - `DELETE /api/users/:id`: Delete a user (`admin` or owner; cannot delete
+       the last `admin`).
 
 ## Project structure
 

@@ -108,7 +108,9 @@ describe('Auth integration endpoints', () => {
 
 			expect(res.statusCode).toBe(400);
 			expect(res.body.success).toBe(false);
-			expect(res.body.errors.length).toBeGreaterThanOrEqual(3);
+			expect(res.body.errors.length).toBeGreaterThanOrEqual(
+				3
+			);
 		});
 
 		it('should return 409 when unique index race condition (E11000) occurs', async () => {
@@ -186,7 +188,9 @@ describe('Auth integration endpoints', () => {
 
 			expect(res.statusCode).toBe(400);
 			expect(res.body.success).toBe(false);
-			expect(res.body.errors.length).toBeGreaterThanOrEqual(2);
+			expect(res.body.errors.length).toBeGreaterThanOrEqual(
+				2
+			);
 		});
 
 		it('should return generic 401 for non-existent email and wrong password', async () => {
@@ -218,11 +222,12 @@ describe('Auth integration endpoints', () => {
 		});
 
 		it('should handle internal server errors safely on login', async () => {
-			jest.spyOn(usersModel, 'findOne').mockImplementationOnce(
-				() => {
-					throw new Error('DB down');
-				}
-			);
+			jest.spyOn(
+				usersModel,
+				'findOne'
+			).mockImplementationOnce(() => {
+				throw new Error('DB down');
+			});
 
 			const res = await request(app)
 				.post('/api/auth/login')

@@ -12,14 +12,20 @@ const authenticate = async (req, _res, next) => {
 		const authHeader = req.headers.authorization;
 		if (!authHeader || !authHeader.startsWith('Bearer ')) {
 			return next(
-				new AppError('Authentication token required', 401)
+				new AppError(
+					'Authentication token required',
+					401
+				)
 			);
 		}
 
 		const token = authHeader.slice(7).trim();
 		if (!token) {
 			return next(
-				new AppError('Authentication token required', 401)
+				new AppError(
+					'Authentication token required',
+					401
+				)
 			);
 		}
 
@@ -29,12 +35,16 @@ const authenticate = async (req, _res, next) => {
 		});
 
 		if (!decoded || typeof decoded.id !== 'string') {
-			return next(new AppError('Invalid or expired token', 401));
+			return next(
+				new AppError('Invalid or expired token', 401)
+			);
 		}
 
 		const user = await usersModel.findById(decoded.id);
 		if (!user) {
-			return next(new AppError('Invalid or expired token', 401));
+			return next(
+				new AppError('Invalid or expired token', 401)
+			);
 		}
 
 		req.user = {
@@ -50,7 +60,9 @@ const authenticate = async (req, _res, next) => {
 			error.name === 'NotBeforeError' ||
 			error.name === 'CastError'
 		) {
-			return next(new AppError('Invalid or expired token', 401));
+			return next(
+				new AppError('Invalid or expired token', 401)
+			);
 		}
 		return next(error);
 	}

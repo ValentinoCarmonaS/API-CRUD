@@ -22,7 +22,10 @@ const errorHandler = (err, req, res, _next) => {
 	if (err.code === 11000) {
 		const isEmailDuplicate =
 			err.keyPattern &&
-			Object.prototype.hasOwnProperty.call(err.keyPattern, 'email');
+			Object.prototype.hasOwnProperty.call(
+				err.keyPattern,
+				'email'
+			);
 		return res.status(409).json({
 			success: false,
 			message: isEmailDuplicate
