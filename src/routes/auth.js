@@ -1,17 +1,13 @@
 const express = require('express');
-const router = express.Router();
 const { loginUser, registerUser } = require('../controllers/auth');
 const {
-	validateUserCreation,
-	validateUserInfo
+	validateLogin,
+	validateRegister
 } = require('../middlewares/validateUser');
 
-router.use(express.json());
+const router = express.Router();
 
-// All http://localhost:3000/api/auth/login
-// All http://localhost:3000/api/auth/register
-
-router.post('/login', loginUser);
-router.post('/register', validateUserInfo, validateUserCreation, registerUser);
+router.post('/login', validateLogin, loginUser);
+router.post('/register', validateRegister, registerUser);
 
 module.exports = router;
