@@ -36,7 +36,7 @@
 - [X] T020 [US1] Refactorizar `registerUser` y `loginUser` en `src/controllers/auth.js` con allowlist explícita, `role: 'user'` forzado, `.select('+password')`, sin consulta duplicada y sin `password` ni `_id` en respuesta
 - [X] T021 [US1] Conectar validadores en orden correcto y eliminar `express.json()` redundante en `src/routes/auth.js`
 - [X] T022 [P] [US1] Escribir tests unitarios de `authenticate` en `src/tests/unit/authMiddleware.test.js`
-- [ ] T023 [US1] Crear tests de integración de registro, login, normalización Gmail, política de contraseña, `409` y rechazo de NoSQL injection en `src/tests/integration/auth.test.js`
+- [X] T023 [US1] Crear tests de integración de registro, login, normalización Gmail, política de contraseña, `409` y rechazo de NoSQL injection en `src/tests/integration/auth.test.js`
 
 ## Fase 4: US2 — Control de acceso basado en roles (RBAC) y propiedad del recurso
 
