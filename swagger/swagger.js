@@ -1,10 +1,27 @@
 const swaggerJSDoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
-const { getEnvConfig } = require('../src/config/env');
+const { normalizeOrigin } = require('../src/config/env');
 
-const { appUrl } = getEnvConfig();
+const buildServers = (env = process.env) => {
+	const servers = [
+		{
+			url: '/',
+			description: 'Current server'
+		}
+	];
+	const configuredUrl = normalizeOrigin(
+		env.APP_URL || env.RENDER_EXTERNAL_URL || ''
+	);
+	if (configuredUrl && /^https?:\/\//i.test(configuredUrl)) {
+		servers.push({
+			url: configuredUrl,
+			description: 'Configured server'
+		});
+	}
+	return servers;
+};
 
-const options = {
+const buildSwaggerOptions = (env = process.env) => ({
 	definition: {
 		openapi: '3.0.0',
 		info: {
@@ -21,12 +38,7 @@ const options = {
 				url: 'https://opensource.org/licenses/MIT'
 			}
 		},
-		servers: [
-			{
-				url: appUrl,
-				description: 'API server'
-			}
-		],
+		servers: buildServers(env),
 		components: {
 			securitySchemes: {
 				bearerAuth: {
@@ -352,11 +364,15 @@ const options = {
 		security: []
 	},
 	apis: ['./src/controllers/*.js']
-};
+});
 
-const specs = swaggerJSDoc(options);
+const buildSwaggerSpecs = (env = process.env) =>
+	swaggerJSDoc(buildSwaggerOptions(env));
+
+const specs = buildSwaggerSpecs();
 
 module.exports = {
 	swaggerUi,
-	specs
+	specs,
+	buildSwaggerSpecs
 };

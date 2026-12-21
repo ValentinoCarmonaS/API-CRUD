@@ -61,6 +61,62 @@ describe('Environment configuration', () => {
 			expect(config.rateLimitMax).toBe(100);
 			expect(config.authRateLimitMax).toBe(10);
 		});
+
+		it('should strip trailing slashes from CORS_ORIGIN and APP_URL and fall back to RENDER_EXTERNAL_URL', () => {
+			const config = getEnvConfig({
+				CORS_ORIGIN:
+					' https://a.com/// , https://b.com/ ',
+				RENDER_EXTERNAL_URL:
+					'https://api-crud.onrender.com/'
+			});
+
+			expect(config.corsOrigins).toEqual([
+				'https://a.com',
+				'https://b.com'
+			]);
+			expect(config.appUrl).toBe(
+				'https://api-crud.onrender.com'
+			);
+
+			const explicitConfig = getEnvConfig({
+				APP_URL: 'https://custom.example.com/',
+				RENDER_EXTERNAL_URL:
+					'https://api-crud.onrender.com'
+			});
+			expect(explicitConfig.appUrl).toBe(
+				'https://custom.example.com'
+			);
+		});
+
+		it('should configure trustProxy defaults for production/Render and honor explicit TRUST_PROXY overrides', () => {
+			expect(getEnvConfig({}).trustProxy).toBe(false);
+			expect(
+				getEnvConfig({ NODE_ENV: 'test' }).trustProxy
+			).toBe(false);
+			expect(
+				getEnvConfig({ NODE_ENV: 'production' })
+					.trustProxy
+			).toBe(1);
+			expect(
+				getEnvConfig({ RENDER: 'true' }).trustProxy
+			).toBe(1);
+			expect(
+				getEnvConfig({
+					NODE_ENV: 'production',
+					TRUST_PROXY: 'false'
+				}).trustProxy
+			).toBe(false);
+			expect(
+				getEnvConfig({ TRUST_PROXY: 'true' }).trustProxy
+			).toBe(true);
+			expect(
+				getEnvConfig({ TRUST_PROXY: '2' }).trustProxy
+			).toBe(2);
+			expect(
+				getEnvConfig({ TRUST_PROXY: 'invalid' })
+					.trustProxy
+			).toBe(false);
+		});
 	});
 
 	describe('validateEnv', () => {

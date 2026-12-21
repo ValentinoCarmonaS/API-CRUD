@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
-const { getEnvConfig } = require('./config/env');
+const { getEnvConfig, normalizeOrigin } = require('./config/env');
 const { swaggerUi, specs } = require('../swagger/swagger');
 const AppError = require('./utils/appError');
 const {
@@ -20,25 +20,41 @@ const createApp = (options = {}) => {
 
 	const app = express();
 
+	if (config.trustProxy) {
+		app.set('trust proxy', config.trustProxy);
+	}
+
 	app.disable('x-powered-by');
 	app.use(helmet());
 	app.use(
-		cors({
-			origin: (origin, callback) => {
-				if (!origin) {
-					return callback(null, true);
-				}
-				if (config.corsOrigins.includes(origin)) {
-					return callback(null, true);
-				}
-				return callback(
-					new AppError(
-						'Origin not allowed by CORS',
-						403
-					)
-				);
-			},
-			credentials: true
+		cors((req, callback) => {
+			const origin = req.header('Origin');
+			if (!origin) {
+				return callback(null, {
+					origin: true,
+					credentials: true
+				});
+			}
+
+			const normalizedOrigin = normalizeOrigin(origin);
+			const host = req.get('host');
+			const sameOrigin = host
+				? `${req.protocol}://${host}`
+				: '';
+
+			if (
+				normalizedOrigin === sameOrigin ||
+				config.corsOrigins.includes(normalizedOrigin)
+			) {
+				return callback(null, {
+					origin: true,
+					credentials: true
+				});
+			}
+
+			return callback(
+				new AppError('Origin not allowed by CORS', 403)
+			);
 		})
 	);
 	app.use(express.json({ limit: '10kb' }));

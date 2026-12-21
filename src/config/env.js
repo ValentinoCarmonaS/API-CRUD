@@ -5,17 +5,46 @@ const parsePositiveInt = (value, fallback) => {
 	return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 };
 
+const normalizeOrigin = url =>
+	typeof url === 'string' ? url.trim().replace(/\/+$/, '') : '';
+
+const parseTrustProxy = (value, defaultValue) => {
+	if (
+		value === undefined ||
+		value === null ||
+		String(value).trim() === ''
+	) {
+		return defaultValue;
+	}
+	const normalized = String(value).trim().toLowerCase();
+	if (normalized === 'true') {
+		return true;
+	}
+	if (normalized === 'false') {
+		return false;
+	}
+	const parsed = Number(normalized);
+	if (Number.isInteger(parsed) && parsed >= 0) {
+		return parsed;
+	}
+	return defaultValue;
+};
+
 const getEnvConfig = (env = process.env) => {
 	const nodeEnv = env.NODE_ENV || 'development';
 	const port = parsePositiveInt(env.PORT, 3000);
 	const corsOrigins = (env.CORS_ORIGIN || '')
 		.split(',')
-		.map(origin => origin.trim())
+		.map(normalizeOrigin)
 		.filter(Boolean);
 	const rateLimitEnabled =
 		env.RATE_LIMIT_ENABLED !== undefined
 			? env.RATE_LIMIT_ENABLED === 'true'
 			: nodeEnv !== 'test';
+	const rawAppUrl = env.APP_URL || env.RENDER_EXTERNAL_URL || '';
+	const appUrl = normalizeOrigin(rawAppUrl) || `http://localhost:${port}`;
+	const defaultTrustProxy =
+		nodeEnv === 'production' || Boolean(env.RENDER) ? 1 : false;
 
 	return {
 		port,
@@ -24,7 +53,8 @@ const getEnvConfig = (env = process.env) => {
 		jwtSecret: env.JWT_SECRET || '',
 		jwtExpiresIn: env.JWT_EXPIRES_IN || '1h',
 		corsOrigins,
-		appUrl: env.APP_URL || `http://localhost:${port}`,
+		appUrl,
+		trustProxy: parseTrustProxy(env.TRUST_PROXY, defaultTrustProxy),
 		rateLimitEnabled,
 		rateLimitWindowMs: parsePositiveInt(
 			env.RATE_LIMIT_WINDOW_MS,
@@ -64,6 +94,7 @@ const validateEnv = (env = process.env) => {
 };
 
 module.exports = {
+	normalizeOrigin,
 	getEnvConfig,
 	validateEnv
 };

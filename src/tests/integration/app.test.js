@@ -1,6 +1,7 @@
 const request = require('supertest');
 const mongoose = require('mongoose');
 const { createApp, app } = require('../../app');
+const { specs, buildSwaggerSpecs } = require('../../../swagger/swagger');
 const { setupMemoryDb } = require('../helpers/memoryDb');
 
 setupMemoryDb();
@@ -133,6 +134,75 @@ describe('App hardening and operational endpoints', () => {
 				success: false,
 				message: 'Origin not allowed by CORS'
 			});
+		});
+
+		it('should allow same-origin requests even when CORS_ORIGIN allowlist is empty', async () => {
+			const isolatedApp = createApp({ corsOrigins: [] });
+
+			const res = await request(isolatedApp)
+				.post('/api/auth/login')
+				.set('Host', 'api.local:3000')
+				.set('Origin', 'http://api.local:3000')
+				.send({});
+
+			expect(res.statusCode).toBe(400);
+			expect(res.headers['access-control-allow-origin']).toBe(
+				'http://api.local:3000'
+			);
+		});
+
+		it('should allow HTTPS same-origin requests behind Render reverse proxy with trustProxy enabled', async () => {
+			const renderApp = createApp({
+				corsOrigins: [],
+				trustProxy: 1
+			});
+
+			const res = await request(renderApp)
+				.post('/api/auth/login')
+				.set('Host', 'api-crud.onrender.com')
+				.set('X-Forwarded-Proto', 'https')
+				.set('Origin', 'https://api-crud.onrender.com')
+				.send({});
+
+			expect(res.statusCode).toBe(400);
+			expect(res.headers['access-control-allow-origin']).toBe(
+				'https://api-crud.onrender.com'
+			);
+
+			const crossOriginRes = await request(renderApp)
+				.get('/health')
+				.set('Host', 'api-crud.onrender.com')
+				.set('X-Forwarded-Proto', 'https')
+				.set('Origin', 'https://evil.example.com');
+
+			expect(crossOriginRes.statusCode).toBe(403);
+		});
+	});
+
+	describe('Swagger server configuration', () => {
+		it('should default Swagger server URL to relative root /', () => {
+			expect(specs.servers[0].url).toBe('/');
+		});
+
+		it('should include valid configured URLs and ignore invalid schemes', () => {
+			const withValidUrl = buildSwaggerSpecs({
+				RENDER_EXTERNAL_URL:
+					'https://api-crud.onrender.com/'
+			});
+			expect(withValidUrl.servers).toEqual([
+				{ url: '/', description: 'Current server' },
+				{
+					url: 'https://api-crud.onrender.com',
+					description: 'Configured server'
+				}
+			]);
+
+			const withInvalidScheme = buildSwaggerSpecs({
+				APP_URL: 'api-crud.onrender.com'
+			});
+			expect(withInvalidScheme.servers).toEqual([
+				{ url: '/', description: 'Current server' }
+			]);
 		});
 	});
 

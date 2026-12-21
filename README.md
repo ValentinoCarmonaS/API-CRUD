@@ -58,22 +58,23 @@ self-contained **Jest + Supertest** testing with `mongodb-memory-server`.
 
 ## Environment variables
 
-| Variable               | Required                  | Default                    | Description                                              |
-| ---------------------- | ------------------------- | -------------------------- | -------------------------------------------------------- |
-| `PORT`                 | No                        | `3000`                     | HTTP listening port                                      |
-| `NODE_ENV`             | No                        | `development`              | `development`, `test`, or `production`                   |
-| `DB_URI`               | Yes (outside `test`)      | -                          | MongoDB connection string                                |
-| `JWT_SECRET`           | Yes (32+ chars in `prod`) | -                          | Secret key for signing/verifying HS256 JWTs              |
-| `JWT_EXPIRES_IN`       | No                        | `1h`                       | JWT expiration duration                                  |
-| `CORS_ORIGIN`          | No                        | `""`                       | Comma-separated allowlist of allowed origins             |
-| `APP_URL`              | No                        | `http://localhost:<PORT>`  | Base URL shown in OpenAPI/Swagger                        |
-| `RATE_LIMIT_ENABLED`   | No                        | `true` (`false` in `test`) | Enables or disables rate limiting                        |
-| `RATE_LIMIT_WINDOW_MS` | No                        | `900000`                   | Rate limiting window in milliseconds (15 minutes)        |
-| `RATE_LIMIT_MAX`       | No                        | `100`                      | Max requests per window on `/api`                        |
-| `AUTH_RATE_LIMIT_MAX`  | No                        | `10`                       | Max requests per window on `/api/auth`                   |
-| `ADMIN_NAME`           | Only for `seed:admin`     | -                          | Initial admin display name (2-50 chars)                  |
-| `ADMIN_EMAIL`          | Only for `seed:admin`     | -                          | Initial admin email                                      |
-| `ADMIN_PASSWORD`       | Only for `seed:admin`     | -                          | Initial admin password (8-72 chars, letter and a number) |
+| Variable               | Required                  | Default                                           | Description                                                                      |
+| ---------------------- | ------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `PORT`                 | No                        | `3000`                                            | HTTP listening port                                                              |
+| `NODE_ENV`             | No                        | `development`                                     | `development`, `test`, or `production`                                           |
+| `DB_URI`               | Yes (outside `test`)      | -                                                 | MongoDB connection string                                                        |
+| `JWT_SECRET`           | Yes (32+ chars in `prod`) | -                                                 | Secret key for signing/verifying HS256 JWTs                                      |
+| `JWT_EXPIRES_IN`       | No                        | `1h`                                              | JWT expiration duration                                                          |
+| `CORS_ORIGIN`          | No                        | `""`                                              | Comma-separated allowlist of allowed origins                                     |
+| `APP_URL`              | No                        | `RENDER_EXTERNAL_URL` / `http://localhost:<PORT>` | Optional secondary server URL shown in OpenAPI/Swagger (default is relative `/`) |
+| `TRUST_PROXY`          | No                        | `1` in `production` / Render, else `false`        | Express `trust proxy` setting for reverse proxies (e.g. Render)                  |
+| `RATE_LIMIT_ENABLED`   | No                        | `true` (`false` in `test`)                        | Enables or disables rate limiting                                                |
+| `RATE_LIMIT_WINDOW_MS` | No                        | `900000`                                          | Rate limiting window in milliseconds (15 minutes)                                |
+| `RATE_LIMIT_MAX`       | No                        | `100`                                             | Max requests per window on `/api`                                                |
+| `AUTH_RATE_LIMIT_MAX`  | No                        | `10`                                              | Max requests per window on `/api/auth`                                           |
+| `ADMIN_NAME`           | Only for `seed:admin`     | -                                                 | Initial admin display name (2-50 chars)                                          |
+| `ADMIN_EMAIL`          | Only for `seed:admin`     | -                                                 | Initial admin email                                                              |
+| `ADMIN_PASSWORD`       | Only for `seed:admin`     | -                                                 | Initial admin password (8-72 chars, letter and a number)                         |
 
 ## Running the API
 
