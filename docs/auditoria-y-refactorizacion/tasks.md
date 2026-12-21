@@ -14,7 +14,7 @@
 
 ## Fase 2: infraestructura fundacional
 
-- [ ] T006 Crear módulo de carga y validación fail-fast de entorno en `src/config/env.js`
+- [X] T006 Crear módulo de carga y validación fail-fast de entorno en `src/config/env.js`
 - [ ] T007 [P] Refactorizar conexión/desconexión sin silenciar errores en `src/config/mongo.js`
 - [ ] T008 [P] Crear clase de error operacional en `src/utils/appError.js`
 - [ ] T009 [P] Crear manejador centralizado de errores y 404 en `src/middlewares/errorHandler.js`
