@@ -70,7 +70,7 @@
 - [X] T034 [P] [US5] Actualizar `Dockerfile` a `node:22-slim`, `npm ci --omit=dev` y `USER node`, y crear `.dockerignore`
 - [X] T035 [P] [US5] Actualizar `docker-compose.yml` y `Makefile` alineados con las nuevas variables de entorno y comandos
 - [X] T036 [P] [US5] Actualizar `.github/workflows/ci.yml` para ejecutar `npm ci`, `npm run format:check` y `npm test` en Node 22 sin secretos de Atlas
-- [ ] T037 [P] [US5] Actualizar esquemas OpenAPI, `APP_URL`, licencia `MIT` y `bearerAuth` en `swagger/swagger.js`, y sincronizar anotaciones JSDoc en `src/controllers/auth.js` y `src/controllers/users.js`
+- [X] T037 [P] [US5] Actualizar esquemas OpenAPI, `APP_URL`, licencia `MIT` y `bearerAuth` en `swagger/swagger.js`, y sincronizar anotaciones JSDoc en `src/controllers/auth.js` y `src/controllers/users.js`
 - [ ] T038 [P] [US5] Actualizar `README.md` en inglés eliminando el enlace roto a `docs/api-spec.md`, documentando RBAC, variables de entorno, `seed:admin`, paginación y pruebas en memoria
 - [ ] T039 [P] [US5] Actualizar colección y entorno Postman en `docs/API-CRUD_TP.postman_collection.json` y `docs/API-CRUD.postman_environment.json` al contrato unificado con autenticación JWT
 

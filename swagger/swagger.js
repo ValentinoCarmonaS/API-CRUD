@@ -1,5 +1,8 @@
 const swaggerJSDoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
+const { getEnvConfig } = require('../src/config/env');
+
+const { appUrl } = getEnvConfig();
 
 const options = {
 	definition: {
@@ -8,20 +11,20 @@ const options = {
 			title: 'API CRUD',
 			version: '1.0.0',
 			description:
-				'API REST para gestión de usuarios con autenticación JWT',
+				'RESTful User Management API with JWT authentication, RBAC, and MongoDB',
 			contact: {
 				name: 'Valentino Carmona',
 				url: 'https://github.com/ValentinoCarmonaS/API-CRUD'
 			},
 			license: {
-				name: 'ISC',
-				url: 'https://opensource.org/licenses/ISC'
+				name: 'MIT',
+				url: 'https://opensource.org/licenses/MIT'
 			}
 		},
 		servers: [
 			{
-				url: process.env.DEPLOYMENT_URL,
-				description: 'Servidor de producción'
+				url: appUrl,
+				description: 'API server'
 			}
 		],
 		components: {
@@ -33,65 +36,57 @@ const options = {
 				}
 			},
 			schemas: {
-				User: {
-					type: 'object',
-					properties: {
-						_id: {
-							type: 'string',
-							description:
-								'ID único del usuario'
-						},
-						name: {
-							type: 'string',
-							description:
-								'Nombre del usuario',
-							minLength: 2,
-							maxLength: 50
-						},
-						email: {
-							type: 'string',
-							format: 'email',
-							description:
-								'Email del usuario'
-						},
-						password: {
-							type: 'string',
-							description:
-								'Contraseña del usuario',
-							minLength: 6
-						},
-						role: {
-							type: 'string',
-							enum: ['user', 'admin'],
-							description:
-								'Rol del usuario'
-						}
-					}
-				},
 				UserResponse: {
 					type: 'object',
 					properties: {
-						_id: {
+						id: {
 							type: 'string',
 							description:
-								'ID único del usuario'
+								'Unique user identifier (MongoDB ObjectId)'
 						},
 						name: {
 							type: 'string',
-							description:
-								'Nombre del usuario'
+							description: 'User name'
 						},
 						email: {
 							type: 'string',
 							format: 'email',
 							description:
-								'Email del usuario'
+								'Normalized user email'
 						},
 						role: {
 							type: 'string',
 							enum: ['user', 'admin'],
-							description:
-								'Rol del usuario'
+							description: 'User role'
+						},
+						createdAt: {
+							type: 'string',
+							format: 'date-time'
+						},
+						updatedAt: {
+							type: 'string',
+							format: 'date-time'
+						}
+					}
+				},
+				Pagination: {
+					type: 'object',
+					properties: {
+						page: {
+							type: 'integer',
+							example: 1
+						},
+						limit: {
+							type: 'integer',
+							example: 10
+						},
+						total: {
+							type: 'integer',
+							example: 42
+						},
+						totalPages: {
+							type: 'integer',
+							example: 5
 						}
 					}
 				},
@@ -101,14 +96,10 @@ const options = {
 					properties: {
 						email: {
 							type: 'string',
-							format: 'email',
-							description:
-								'Email del usuario'
+							format: 'email'
 						},
 						password: {
-							type: 'string',
-							description:
-								'Contraseña del usuario'
+							type: 'string'
 						}
 					}
 				},
@@ -118,45 +109,109 @@ const options = {
 					properties: {
 						name: {
 							type: 'string',
-							description:
-								'Nombre del usuario',
 							minLength: 2,
 							maxLength: 50
 						},
 						email: {
 							type: 'string',
-							format: 'email',
-							description:
-								'Email del usuario'
+							format: 'email'
 						},
 						password: {
 							type: 'string',
+							minLength: 8,
+							maxLength: 72,
 							description:
-								'Contraseña del usuario',
-							minLength: 6
+								'Must contain at least one letter and one number'
+						}
+					}
+				},
+				CreateUserRequest: {
+					type: 'object',
+					required: ['name', 'email', 'password'],
+					properties: {
+						name: {
+							type: 'string',
+							minLength: 2,
+							maxLength: 50
+						},
+						email: {
+							type: 'string',
+							format: 'email'
+						},
+						password: {
+							type: 'string',
+							minLength: 8,
+							maxLength: 72
+						},
+						role: {
+							type: 'string',
+							enum: ['user', 'admin'],
+							default: 'user'
+						}
+					}
+				},
+				PutUserRequest: {
+					type: 'object',
+					required: ['name', 'email'],
+					properties: {
+						name: {
+							type: 'string',
+							minLength: 2,
+							maxLength: 50
+						},
+						email: {
+							type: 'string',
+							format: 'email'
+						},
+						password: {
+							type: 'string',
+							minLength: 8,
+							maxLength: 72
+						},
+						role: {
+							type: 'string',
+							enum: ['user', 'admin'],
+							description:
+								'Admin only. Regular users receive 403 if provided.'
+						}
+					}
+				},
+				PatchUserRequest: {
+					type: 'object',
+					minProperties: 1,
+					properties: {
+						name: {
+							type: 'string',
+							minLength: 2,
+							maxLength: 50
+						},
+						email: {
+							type: 'string',
+							format: 'email'
+						},
+						password: {
+							type: 'string',
+							minLength: 8,
+							maxLength: 72
+						},
+						role: {
+							type: 'string',
+							enum: ['user', 'admin'],
+							description:
+								'Admin only. Regular users receive 403 if provided.'
 						}
 					}
 				},
 				AuthResponse: {
 					type: 'object',
 					properties: {
-						success: {
-							type: 'boolean',
-							description:
-								'Estado de la operación'
-						},
-						message: {
-							type: 'string',
-							description:
-								'Mensaje de respuesta'
-						},
+						success: { type: 'boolean' },
+						message: { type: 'string' },
 						data: {
 							type: 'object',
 							properties: {
 								token: {
-									type: 'string',
-									description:
-										'Token JWT'
+									type: 'string'
 								},
 								user: {
 									$ref: '#/components/schemas/UserResponse'
@@ -165,60 +220,59 @@ const options = {
 						}
 					}
 				},
-				SuccessResponse: {
+				UserDataResponse: {
 					type: 'object',
 					properties: {
-						success: {
-							type: 'boolean',
-							description:
-								'Estado de la operación'
-						},
-						message: {
-							type: 'string',
-							description:
-								'Mensaje de respuesta'
-						},
+						success: { type: 'boolean' },
+						message: { type: 'string' },
 						data: {
-							$ref: '#/components/schemas/UserResponse'
+							type: 'object',
+							properties: {
+								user: {
+									$ref: '#/components/schemas/UserResponse'
+								}
+							}
 						}
 					}
 				},
 				UsersListResponse: {
 					type: 'object',
 					properties: {
-						success: {
-							type: 'boolean',
-							description:
-								'Estado de la operación'
-						},
-						message: {
-							type: 'string',
-							description:
-								'Mensaje de respuesta'
-						},
-						users: {
-							type: 'array',
-							items: {
-								$ref: '#/components/schemas/UserResponse'
+						success: { type: 'boolean' },
+						message: { type: 'string' },
+						data: {
+							type: 'object',
+							properties: {
+								users: {
+									type: 'array',
+									items: {
+										$ref: '#/components/schemas/UserResponse'
+									}
+								},
+								pagination: {
+									$ref: '#/components/schemas/Pagination'
+								}
 							}
 						}
 					}
 				},
-				UserDetailResponse: {
+				HealthResponse: {
 					type: 'object',
 					properties: {
-						success: {
-							type: 'boolean',
-							description:
-								'Estado de la operación'
-						},
-						message: {
-							type: 'string',
-							description:
-								'Mensaje de respuesta'
-						},
-						user: {
-							$ref: '#/components/schemas/UserResponse'
+						success: { type: 'boolean' },
+						message: { type: 'string' },
+						data: {
+							type: 'object',
+							properties: {
+								status: {
+									type: 'string',
+									example: 'ok'
+								},
+								database: {
+									type: 'string',
+									example: 'connected'
+								}
+							}
 						}
 					}
 				},
@@ -227,19 +281,9 @@ const options = {
 					properties: {
 						success: {
 							type: 'boolean',
-							description:
-								'Estado de la operación'
+							example: false
 						},
-						message: {
-							type: 'string',
-							description:
-								'Mensaje de error'
-						},
-						error: {
-							type: 'string',
-							description:
-								'Descripción del error'
-						}
+						message: { type: 'string' }
 					}
 				},
 				ValidationErrorResponse: {
@@ -247,33 +291,22 @@ const options = {
 					properties: {
 						success: {
 							type: 'boolean',
-							description:
-								'Estado de la operación'
+							example: false
 						},
 						message: {
 							type: 'string',
-							description:
-								'Mensaje de error'
+							example: 'Validation failed'
 						},
 						errors: {
 							type: 'array',
 							items: {
 								type: 'object',
 								properties: {
-									msg: {
-										type: 'string',
-										description:
-											'Mensaje de error'
+									field: {
+										type: 'string'
 									},
-									param: {
-										type: 'string',
-										description:
-											'Parámetro que causó el error'
-									},
-									location: {
-										type: 'string',
-										description:
-											'Ubicación del error'
+									message: {
+										type: 'string'
 									}
 								}
 							}
@@ -282,9 +315,43 @@ const options = {
 				}
 			}
 		},
+		paths: {
+			'/health': {
+				get: {
+					summary: 'Health check',
+					tags: ['System'],
+					responses: {
+						200: {
+							description:
+								'Service and database are healthy',
+							content: {
+								'application/json':
+									{
+										schema: {
+											$ref: '#/components/schemas/HealthResponse'
+										}
+									}
+							}
+						},
+						503: {
+							description:
+								'Database is disconnected',
+							content: {
+								'application/json':
+									{
+										schema: {
+											$ref: '#/components/schemas/HealthResponse'
+										}
+									}
+							}
+						}
+					}
+				}
+			}
+		},
 		security: []
 	},
-	apis: ['./src/controllers/*.js', './src/routes/*.js']
+	apis: ['./src/controllers/*.js']
 };
 
 const specs = swaggerJSDoc(options);
