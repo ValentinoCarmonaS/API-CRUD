@@ -8,7 +8,7 @@
 
 - [X] T001 Instalar dependencias de producción (`helmet`, `express-rate-limit`) y desarrollo (`mongodb-memory-server`, `cross-env`) actualizando `package.json` y `package-lock.json`
 - [X] T002 Actualizar metadatos, licencia `MIT`, `"main": "src/server.js"`, `"engines"` y scripts multiplataforma (`start`, `dev`, `test`, `seed:admin`, `format`, `format:check`) en `package.json`
-- [ ] T003 [P] Actualizar variables de entorno unificadas en `.env.example`
+- [X] T003 [P] Actualizar variables de entorno unificadas en `.env.example`
 - [ ] T004 [P] Actualizar `jest.config.js` con umbral global `85%`, eliminar exclusión de `/src/config/` y limpiar importación sin uso de `jest`
 - [ ] T005 [P] Eliminar archivos muertos `src/utils/handlePassword.js` y `docs/doc_actualizaciones.txt`
 
