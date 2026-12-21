@@ -1,16 +1,18 @@
 {
 	"name": "api-crud",
 	"version": "1.0.0",
-	"description": "### Introducción",
-	"main": "app.js",
+	"description": "RESTful User Management API with JWT authentication and RBAC",
+	"main": "src/server.js",
 	"directories": {
-		"test": "test"
+		"test": "src/tests"
 	},
 	"scripts": {
-		"start": "NODE_ENV=production node src/app.js",
-		"dev": "NODE_ENV=development nodemon --exec \"make format && node\" src/app.js",
-		"test": "NODE_ENV=test jest --verbose --silent --detectOpenHandles",
-		"format": "prettier --write '**/*.{js,json,md}'"
+		"start": "cross-env NODE_ENV=production node src/server.js",
+		"dev": "cross-env NODE_ENV=development nodemon src/server.js",
+		"test": "cross-env NODE_ENV=test jest --verbose --detectOpenHandles",
+		"seed:admin": "node src/utils/seedAdmin.js",
+		"format": "prettier --write \"**/*.{js,json,md}\"",
+		"format:check": "prettier --check \"**/*.{js,json,md}\""
 	},
 	"repository": {
 		"type": "git",
@@ -34,7 +36,7 @@
 		"freelance"
 	],
 	"author": "Valentino Carmona",
-	"license": "ISC",
+	"license": "MIT",
 	"bugs": {
 		"url": "https://github.com/ValentinoCarmonaS/API-CRUD/issues"
 	},
@@ -72,6 +74,6 @@
 		"proseWrap": "always"
 	},
 	"engines": {
-		"node": ">=18.0.0"
+		"node": ">=20.0.0"
 	}
 }
