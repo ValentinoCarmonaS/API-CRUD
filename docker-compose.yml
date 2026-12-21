@@ -1,28 +1,23 @@
-version: '3.8'
-
 services:
   api:
-    container_name: api
+    container_name: api-crud
     build:
       context: .
       dockerfile: Dockerfile
     working_dir: /usr/src/app
-    # Mapear el puerto de la máquina host al contenedor
     ports:
-      - "${PORT}:${PORT}"
-    # Cargar variables de entorno desde .env
+      - "${PORT:-3000}:${PORT:-3000}"
     env_file:
       - .env
-    # NODE_ENV lo tomamos del Makefile o de la shell (default: development)
     environment:
-      - NODE_ENV=${NODE_ENV}
-    # Reiniciar a menos que se pare manualmente
+      - NODE_ENV=${NODE_ENV:-production}
+      - PORT=${PORT:-3000}
     restart: unless-stopped
 
-# Se puede agregar un servicio de Mongo local si se desea usar en lugar de Atlas:
+# Optional local MongoDB service (replace DB_URI with mongodb://mongo:27017/api-crud):
 #  mongo:
-#    image: mongo:6.0
-#    container_name: mongo
+#    image: mongo:7
+#    container_name: api-crud-mongo
 #    ports:
 #      - "27017:27017"
 #    volumes:
