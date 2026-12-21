@@ -59,7 +59,7 @@
 **Criterio de prueba independiente**: arranque fail-fast, graceful shutdown, `seedAdmin` idempotente, cabeceras `helmet`, CORS por allowlist, límite `10kb`, `429` en rate limiting y `/health` (`200`/`503`) verificados.
 
 - [X] T030 [US4] Crear punto de entrada `src/server.js` con validación fail-fast, `await dbConnect()`, arranque HTTP y graceful shutdown ante `SIGTERM`/`SIGINT`
-- [ ] T031 [P] [US4] Reactivar y corregir `src/utils/seedAdmin.js` leyendo credenciales desde entorno, idempotente, sin doble hash y exportando `seedAdmin`
+- [X] T031 [P] [US4] Reactivar y corregir `src/utils/seedAdmin.js` leyendo credenciales desde entorno, idempotente, sin doble hash y exportando `seedAdmin`
 - [ ] T032 [P] [US4] Escribir tests unitarios de `seedAdmin`, `mongo` y `server` en `src/tests/unit/seedAdmin.test.js`, `src/tests/unit/mongo.test.js` y `src/tests/unit/server.test.js`
 - [ ] T033 [US4] Crear tests de integración para `/health` (`200`/`503`), `404`, `helmet`, JSON inválido (`400`), payload > `10kb` (`413`), rate limiting (`429`) y CORS en `src/tests/integration/app.test.js`
 
