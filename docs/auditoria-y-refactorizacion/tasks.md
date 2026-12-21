@@ -151,7 +151,7 @@ paginan/filtran `GET /api/users`.
 
 - [x] T040 Formatear repositorio con `npm run format` y verificar
       `npm run format:check`
-- [ ] T041 Ejecutar `npm test` completo confirmando 0 fallos, 0 handles abiertos
+- [x] T041 Ejecutar `npm test` completo confirmando 0 fallos, 0 handles abiertos
       y cobertura global >= 85% incluyendo `src/config/`
 - [ ] T042 Ejecutar revisión de consistencia cruzada contra `FR-001`–`FR-025` y
       `SC-001`–`SC-008` de `docs/auditoria-y-refactorizacion/spec.md`
