@@ -1,26 +1,93 @@
-// middlewares/validateUserUpdate.js
 const { body, param, validationResult } = require('express-validator');
+const AppError = require('../utils/appError');
 const { usersModel } = require('../models/index');
 
-/**
- * Middleware to validate user update input
- * Ensures name, email, password, and role fields are valid if provided
- * Uses express-validator for validation
- * Returns 400 with error messages if validation fails
- * Calls next middleware if validation passes
- */
+const isValidPassword = value => {
+	if (typeof value !== 'string') {
+		return false;
+	}
+	return (
+		value.length >= 8 &&
+		value.length <= 72 &&
+		/[A-Za-z]/.test(value) &&
+		/[0-9]/.test(value)
+	);
+};
+
+const normalizeEmailValue = value =>
+	typeof value === 'string' ? value.trim().toLowerCase() : value;
+
+const handleValidationErrors = (req, _res, next) => {
+	const result = validationResult(req);
+	if (!result.isEmpty()) {
+		const errors = result.array().map(error => ({
+			field: error.path || 'body',
+			message: error.msg
+		}));
+		return next(new AppError('Validation failed', 400, errors));
+	}
+	return next();
+};
+
+const validateRegister = [
+	body('name')
+		.isString()
+		.withMessage('Name must be a string')
+		.trim()
+		.isLength({ min: 2, max: 50 })
+		.withMessage('Name must be between 2 and 50 characters'),
+	body('email')
+		.isString()
+		.withMessage('Email must be a string')
+		.customSanitizer(normalizeEmailValue)
+		.isEmail()
+		.withMessage('Invalid email format'),
+	body('password')
+		.isString()
+		.withMessage('Password must be a string')
+		.bail()
+		.isLength({ min: 8, max: 72 })
+		.withMessage('Password must be between 8 and 72 characters')
+		.bail()
+		.matches(/[A-Za-z]/)
+		.withMessage('Password must contain at least one letter')
+		.matches(/[0-9]/)
+		.withMessage('Password must contain at least one number'),
+	handleValidationErrors
+];
+
+const validateLogin = [
+	body('email')
+		.isString()
+		.withMessage('Email must be a string')
+		.customSanitizer(normalizeEmailValue)
+		.isEmail()
+		.withMessage('Invalid email format'),
+	body('password')
+		.isString()
+		.withMessage('Password must be a string')
+		.bail()
+		.notEmpty()
+		.withMessage('Password is required'),
+	handleValidationErrors
+];
+
+// Temporary compatibility exports for routes/users.js until T026/T028
 const validateUserInfo = [
-	// Validation rules
 	body('name')
 		.optional()
+		.isString()
+		.withMessage('Name must be a string')
 		.trim()
 		.isLength({ min: 2, max: 50 })
 		.withMessage('Name must be between 2 and 50 characters'),
 	body('email')
 		.optional()
+		.isString()
+		.withMessage('Email must be a string')
+		.customSanitizer(normalizeEmailValue)
 		.isEmail()
 		.withMessage('Invalid email format')
-		.normalizeEmail()
 		.custom(async (value, { req }) => {
 			const user = await usersModel.findOne({ email: value });
 			if (user && user._id.toString() !== req.params.id) {
@@ -30,90 +97,61 @@ const validateUserInfo = [
 		}),
 	body('password')
 		.optional()
-		.isLength({ min: 6 })
-		.withMessage('Password must be at least 6 characters long')
-		.matches(/[0-9]/)
-		.withMessage('Password must contain at least one number'),
+		.isString()
+		.withMessage('Password must be a string')
+		.bail()
+		.custom(value => {
+			if (!isValidPassword(value)) {
+				throw new Error(
+					'Password must be between 8 and 72 characters and contain at least one letter and one number'
+				);
+			}
+			return true;
+		}),
 	body('role')
 		.optional()
 		.isIn(['user', 'admin'])
 		.withMessage('Role must be either user or admin'),
-
-	// Handle validation results
-	(req, res, next) => {
-		const errors = validationResult(req);
-		if (!errors.isEmpty()) {
-			return res.status(400).json({
-				success: false,
-				message: 'Validation failed',
-				errors: errors.array()
-			});
-		}
-		next();
-	}
+	handleValidationErrors
 ];
-
-/**
- * Middleware to validate user ID parameter
- * Ensures the ID is a valid MongoDB ObjectID
- * Returns 400 with error messages if validation fails
- * Calls next middleware if validation passes
- */
 
 const validateUserId = [
-	// Check if the user ID is provided
 	param('id')
-		.exists()
-		.withMessage('User ID is required')
+		.isString()
+		.withMessage('User ID must be a string')
 		.trim()
-		.isLength({ min: 24, max: 24 })
-		.withMessage('Error invalid user ID length'),
-	// Validation rule
-	param('id').isMongoId().withMessage('Invalid user ID'),
-
-	// Handle validation results
-	(req, res, next) => {
-		const errors = validationResult(req);
-		if (!errors.isEmpty()) {
-			return res.status(400).json({
-				success: false,
-				message: 'Validation failed',
-				errors: errors.array()
-			});
-		}
-		next();
-	}
+		.isMongoId()
+		.withMessage('Invalid user ID'),
+	handleValidationErrors
 ];
 
-/**
- * Middleware to validate user creation input
- * Ensures name, email, password, and role fields are valid
- * Uses express-validator for validation
- * Returns 400 with error messages if validation fails
- * Calls next middleware if validation passes
- */
-
 const validateUserCreation = [
-	// Validation rules
-	body('name').notEmpty().withMessage('Name is required'),
-	body('email').notEmpty().withMessage('Email is required'),
-	body('password').notEmpty().withMessage('Password is required'),
-
-	// Handle validation results
-	(req, res, next) => {
-		const errors = validationResult(req);
-		if (!errors.isEmpty()) {
-			return res.status(400).json({
-				success: false,
-				message: 'Validation failed',
-				errors: errors.array()
-			});
-		}
-		next();
-	}
+	body('name')
+		.isString()
+		.withMessage('Name must be a string')
+		.trim()
+		.notEmpty()
+		.withMessage('Name is required'),
+	body('email')
+		.isString()
+		.withMessage('Email must be a string')
+		.trim()
+		.notEmpty()
+		.withMessage('Email is required'),
+	body('password')
+		.isString()
+		.withMessage('Password must be a string')
+		.notEmpty()
+		.withMessage('Password is required'),
+	handleValidationErrors
 ];
 
 module.exports = {
+	isValidPassword,
+	normalizeEmailValue,
+	handleValidationErrors,
+	validateRegister,
+	validateLogin,
 	validateUserInfo,
 	validateUserId,
 	validateUserCreation
