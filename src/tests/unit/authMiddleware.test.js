@@ -1,5 +1,9 @@
 const jwt = require('jsonwebtoken');
-const { authenticate } = require('../../middlewares/auth');
+const {
+	authenticate,
+	authorizeRoles,
+	authorizeAdminOrSelf
+} = require('../../middlewares/auth');
 const { usersModel } = require('../../models/index');
 const { setupMemoryDb } = require('../helpers/memoryDb');
 
@@ -172,5 +176,95 @@ describe('authenticate middleware', () => {
 		await authenticate(req, {}, next);
 
 		expect(next).toHaveBeenCalledWith(dbError);
+	});
+});
+
+describe('authorizeRoles middleware', () => {
+	it('should allow user with an allowed role', () => {
+		const middleware = authorizeRoles('admin');
+		const next = jest.fn();
+
+		middleware({ user: { id: '1', role: 'admin' } }, {}, next);
+
+		expect(next).toHaveBeenCalledWith();
+	});
+
+	it('should reject user with disallowed role with 403', () => {
+		const middleware = authorizeRoles('admin');
+		const next = jest.fn();
+
+		middleware({ user: { id: '1', role: 'user' } }, {}, next);
+
+		const err = next.mock.calls[0][0];
+		expect(err.statusCode).toBe(403);
+		expect(err.message).toBe('Insufficient permissions');
+	});
+
+	it('should reject unauthenticated request with 403', () => {
+		const middleware = authorizeRoles('admin', 'user');
+		const next = jest.fn();
+
+		middleware({}, {}, next);
+
+		const err = next.mock.calls[0][0];
+		expect(err.statusCode).toBe(403);
+	});
+});
+
+describe('authorizeAdminOrSelf middleware', () => {
+	it('should allow admin to access any user ID', () => {
+		const next = jest.fn();
+
+		authorizeAdminOrSelf(
+			{
+				user: { id: 'admin-id', role: 'admin' },
+				params: { id: 'other-id' }
+			},
+			{},
+			next
+		);
+
+		expect(next).toHaveBeenCalledWith();
+	});
+
+	it('should allow regular user to access own ID', () => {
+		const next = jest.fn();
+
+		authorizeAdminOrSelf(
+			{
+				user: { id: 'user-id', role: 'user' },
+				params: { id: 'user-id' }
+			},
+			{},
+			next
+		);
+
+		expect(next).toHaveBeenCalledWith();
+	});
+
+	it('should reject regular user accessing another ID with 403', () => {
+		const next = jest.fn();
+
+		authorizeAdminOrSelf(
+			{
+				user: { id: 'user-id', role: 'user' },
+				params: { id: 'other-id' }
+			},
+			{},
+			next
+		);
+
+		const err = next.mock.calls[0][0];
+		expect(err.statusCode).toBe(403);
+		expect(err.message).toBe('Insufficient permissions');
+	});
+
+	it('should reject unauthenticated request with 403', () => {
+		const next = jest.fn();
+
+		authorizeAdminOrSelf({ params: { id: 'any-id' } }, {}, next);
+
+		const err = next.mock.calls[0][0];
+		expect(err.statusCode).toBe(403);
 	});
 });

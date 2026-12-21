@@ -43,7 +43,7 @@
 **Criterio de prueba independiente**: `admin` gestiona todos los usuarios y roles; `user` solo accede a su propio perfil sin modificar `role`; no es posible enumerar IDs ajenos ni degradar/eliminar al último `admin`.
 
 - [X] T024 [US2] Implementar `authorizeRoles` y `authorizeAdminOrSelf` (evaluado antes de consultar DB) en `src/middlewares/auth.js`
-- [ ] T025 [P] [US2] Ampliar `src/tests/unit/authMiddleware.test.js` cubriendo `authorizeRoles` y `authorizeAdminOrSelf`
+- [X] T025 [P] [US2] Ampliar `src/tests/unit/authMiddleware.test.js` cubriendo `authorizeRoles` y `authorizeAdminOrSelf`
 
 ## Fase 5: US3 — Contrato REST consistente, CRUD completo y paginación
 
