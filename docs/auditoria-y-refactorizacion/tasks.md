@@ -52,7 +52,7 @@
 - [X] T026 [US3] Completar validadores `validateUserId`, `validateCreateUser`, `validatePutUser`, `validatePatchUser` y `validateListUsersQuery` en `src/middlewares/validateUser.js`
 - [X] T027 [US3] Refactorizar `createUser`, `readUsers`, `readUser`, `updateUser` (vía `findById` + `save()`, bloqueo de `role` por `user`, protección de último `admin`) y `deleteUser` en `src/controllers/users.js`
 - [X] T028 [US3] Aplicar RBAC, validadores y ruta `PATCH /:id` junto a `PUT /:id` en `src/routes/users.js`
-- [ ] T029 [US3] Crear tests de integración CRUD, RBAC, BOLA/BFLA, escalada de rol, `PUT` vs `PATCH`, re-hash de contraseña, email propio vs ajeno, `E11000`, último `admin`, paginación, filtros y ausencia de `password`/`_id` en `src/tests/integration/users.test.js`
+- [X] T029 [US3] Crear tests de integración CRUD, RBAC, BOLA/BFLA, escalada de rol, `PUT` vs `PATCH`, re-hash de contraseña, email propio vs ajeno, `E11000`, último `admin`, paginación, filtros y ausencia de `password`/`_id` en `src/tests/integration/users.test.js`
 
 ## Fase 6: US4 — Hardening HTTP, resiliencia operativa y seed administrativo
 
