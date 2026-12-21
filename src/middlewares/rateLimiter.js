@@ -1,4 +1,4 @@
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const { getEnvConfig } = require('../config/env');
 
 const createLimiter = (options = {}) => {
@@ -12,7 +12,7 @@ const createLimiter = (options = {}) => {
 
 	return rateLimit({
 		windowMs,
-		max,
+		limit: max,
 		standardHeaders: true,
 		legacyHeaders: false,
 		skip: () => !enabled,
