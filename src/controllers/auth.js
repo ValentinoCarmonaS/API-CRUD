@@ -1,12 +1,23 @@
-const { usersModel } = require('../models/index');
 const jwt = require('jsonwebtoken');
+const { getEnvConfig } = require('../config/env');
+const { usersModel } = require('../models/index');
+const AppError = require('../utils/appError');
+const { normalizeEmailValue } = require('../middlewares/validateUser');
+
+const signToken = user => {
+	const { jwtSecret, jwtExpiresIn } = getEnvConfig();
+	return jwt.sign({ id: user.id, role: user.role }, jwtSecret, {
+		algorithm: 'HS256',
+		expiresIn: jwtExpiresIn
+	});
+};
 
 /**
  * @swagger
  * /api/auth/login:
  *   post:
- *     summary: Iniciar sesión de usuario
- *     tags: [Autenticación]
+ *     summary: Authenticate user and return a JWT
+ *     tags: [Authentication]
  *     security: []
  *     requestBody:
  *       required: true
@@ -14,38 +25,27 @@ const jwt = require('jsonwebtoken');
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/LoginRequest'
- *           example:
- *             email: "usuario@ejemplo.com"
- *             password: "password123"
  *     responses:
  *       200:
- *         description: Login exitoso
+ *         description: Login successful
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/AuthResponse'
- *             example:
- *               success: true
- *               message: "Login successful"
- *               data:
- *                 token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
- *                 user:
- *                   id: "64f7a4b5c8d9e1f2a3b4c5d6"
- *                   name: "Juan Pérez"
- *                   email: "usuario@ejemplo.com"
- *                   role: "user"
+ *       400:
+ *         description: Validation failed
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrorResponse'
  *       401:
- *         description: Credenciales inválidas
+ *         description: Invalid email or password
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: "Invalid email or password"
- *               error: "Invalid email or password"
- *       500:
- *         description: Error interno del servidor
+ *       429:
+ *         description: Rate limit exceeded
  *         content:
  *           application/json:
  *             schema:
@@ -53,59 +53,37 @@ const jwt = require('jsonwebtoken');
  */
 const loginUser = async (req, res, next) => {
 	try {
-		// Get the request body
-		const { email, password } = req.body;
+		const email = normalizeEmailValue(req.body.email);
+		const { password } = req.body;
 
-		// Find the user by email
-		const user = await usersModel.findOne({ email });
+		const user = await usersModel
+			.findOne({ email })
+			.select('+password');
 		if (!user) {
-			return res.status(401).json({
-				success: false,
-				message: 'Invalid email or password',
-				error: new Error('Invalid email or password')
-					.message
-			});
+			return next(
+				new AppError('Invalid email or password', 401)
+			);
 		}
 
-		// Compare the password with the hashed password
 		const isMatch = await user.comparePassword(password);
 		if (!isMatch) {
-			return res.status(401).json({
-				success: false,
-				message: 'Invalid email or password',
-				error: new Error('Invalid email or password')
-					.message
-			});
+			return next(
+				new AppError('Invalid email or password', 401)
+			);
 		}
 
-		// Generate a token
-		const token = jwt.sign(
-			{
-				id: user._id,
-				role: user.role
-			},
-			process.env.JWT_SECRET,
-			{ expiresIn: '1h' }
-		);
+		const token = signToken(user);
 
-		res.status(200).json({
+		return res.status(200).json({
 			success: true,
 			message: 'Login successful',
 			data: {
 				token,
-				user: {
-					id: user._id,
-					name: user.name,
-					email: user.email,
-					password: password,
-					role: user.role,
-					createdAt: user.createdAt,
-					updatedAt: user.updatedAt
-				}
+				user: user.toJSON()
 			}
 		});
 	} catch (err) {
-		next(err); // Pass the error to the next middleware
+		return next(err);
 	}
 };
 
@@ -113,8 +91,8 @@ const loginUser = async (req, res, next) => {
  * @swagger
  * /api/auth/register:
  *   post:
- *     summary: Registrar nuevo usuario
- *     tags: [Autenticación]
+ *     summary: Register a new user account (always assigned role user)
+ *     tags: [Authentication]
  *     security: []
  *     requestBody:
  *       required: true
@@ -122,42 +100,27 @@ const loginUser = async (req, res, next) => {
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/RegisterRequest'
- *           example:
- *             name: "Valentino Carmona"
- *             email: "usuario@ejemplo.com"
- *             password: "password123"
  *     responses:
  *       201:
- *         description: Usuario registrado exitosamente
+ *         description: User registered successfully
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/AuthResponse'
- *             example:
- *               success: true
- *               message: "User registered successfully"
- *               data:
- *                 token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
- *                 user:
- *                   id: "64f7a4b5c8d9e1f2a3b4c5d6"
- *                   name: "Juan Pérez"
- *                   email: "usuario@ejemplo.com"
- *                   role: "user"
  *       400:
- *         description: Error de validación
+ *         description: Validation failed
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ValidationErrorResponse'
- *             example:
- *               success: false
- *               message: "Validation failed"
- *               errors:
- *                 - msg: "Email already exists"
- *                   param: "email"
- *                   location: "body"
- *       500:
- *         description: Error interno del servidor
+ *       409:
+ *         description: Email already exists
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Rate limit exceeded
  *         content:
  *           application/json:
  *             schema:
@@ -165,38 +128,33 @@ const loginUser = async (req, res, next) => {
  */
 const registerUser = async (req, res, next) => {
 	try {
-		const { name, email, password } = req.body;
+		const { name, password } = req.body;
+		const email = normalizeEmailValue(req.body.email);
+
 		const existingUser = await usersModel.findOne({ email });
-		// Check if the user already exists, is in the validation middleware
+		if (existingUser) {
+			return next(new AppError('Email already exists', 409));
+		}
 
 		const user = await usersModel.create({
 			name,
 			email,
-			password
+			password,
+			role: 'user'
 		});
-		const token = jwt.sign(
-			{ id: user._id, role: user.role },
-			process.env.JWT_SECRET,
-			{ expiresIn: '1h' }
-		);
-		res.status(201).json({
+
+		const token = signToken(user);
+
+		return res.status(201).json({
 			success: true,
 			message: 'User registered successfully',
 			data: {
 				token,
-				user: {
-					id: user._id,
-					name: user.name,
-					email: user.email,
-					password: password,
-					role: user.role,
-					createdAt: user.createdAt,
-					updatedAt: user.updatedAt
-				}
+				user: user.toJSON()
 			}
 		});
 	} catch (err) {
-		next(err); // Pass the error to the next middleware
+		return next(err);
 	}
 };
 

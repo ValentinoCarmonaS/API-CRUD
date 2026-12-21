@@ -1,0 +1,15 @@
+node_modules
+.git
+.gitignore
+.github
+.vscode
+.env
+.env.*
+coverage
+docs
+src/tests
+Dockerfile
+docker-compose.yml
+Makefile
+*.log
+.DS_Store

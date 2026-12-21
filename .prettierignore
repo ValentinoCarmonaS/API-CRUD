@@ -1,15 +1,11 @@
-# Ignorar carpeta coverage generada por Jest
-
+# Ignored directories
 coverage/
-
-# Ignorar node_modules
-
 node_modules/
+dist/
+build/
+.agents/
+.vscode/
 
-# Ignorar archivos de compilación o generados
-
-dist/ build/
-
-# Ignorar archivos de configuración generados
-
+# Ignored files
 package-lock.json
+docs/Enunciado.md

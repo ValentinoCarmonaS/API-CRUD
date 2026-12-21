@@ -1,45 +1,97 @@
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const dbConnect = require('./config/mongo');
+const helmet = require('helmet');
+const mongoose = require('mongoose');
+const { getEnvConfig } = require('./config/env');
 const { swaggerUi, specs } = require('../swagger/swagger');
-const app = express();
+const AppError = require('./utils/appError');
+const {
+	createApiLimiter,
+	createAuthLimiter
+} = require('./middlewares/rateLimiter');
+const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
+const apiRoutes = require('./routes/index');
 
-app.use(cors({
-	origin: process.env.DEPLOYMENT_URL,
-	credentials: true
-}));
-app.use(express.json());
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+const createApp = (options = {}) => {
+	const config = {
+		...getEnvConfig(),
+		...options
+	};
 
-const port = process.env.PORT || 3000;
+	const app = express();
 
-app.use('/api', require('./routes/index'));
+	app.disable('x-powered-by');
+	app.use(helmet());
+	app.use(
+		cors({
+			origin: (origin, callback) => {
+				if (!origin) {
+					return callback(null, true);
+				}
+				if (config.corsOrigins.includes(origin)) {
+					return callback(null, true);
+				}
+				return callback(
+					new AppError(
+						'Origin not allowed by CORS',
+						403
+					)
+				);
+			},
+			credentials: true
+		})
+	);
+	app.use(express.json({ limit: '10kb' }));
 
-// Middleware to handle 404 errors
-app.use((req, res, next) => {
-	res.status(404).json({
-		success: false,
-		message: 'Route not found',
-		error: new Error('Route not found').message
-	});
-});
-
-// Middleware to handle errors
-app.use((err, req, res, next) => {
-	if (err) {
-		res.status(err.status || 500).json({
+	app.get('/health', (_req, res) => {
+		const isConnected = mongoose.connection.readyState === 1;
+		if (isConnected) {
+			return res.status(200).json({
+				success: true,
+				message: 'OK',
+				data: {
+					status: 'ok',
+					database: 'connected'
+				}
+			});
+		}
+		return res.status(503).json({
 			success: false,
-			message: 'Internal Server Error',
-			error: err.message
+			message: 'Service unavailable',
+			data: {
+				status: 'error',
+				database: 'disconnected'
+			}
 		});
-	} else {
-		next();
-	}
-});
+	});
 
-const server = app.listen(port);
+	app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
-dbConnect();
+	app.use(
+		'/api/auth',
+		createAuthLimiter({
+			enabled: config.rateLimitEnabled,
+			windowMs: config.rateLimitWindowMs,
+			max: config.authRateLimitMax
+		})
+	);
+	app.use(
+		'/api',
+		createApiLimiter({
+			enabled: config.rateLimitEnabled,
+			windowMs: config.rateLimitWindowMs,
+			max: config.rateLimitMax
+		})
+	);
 
-module.exports = { app, server }; // Export the server for testing purposes
+	app.use('/api', apiRoutes);
+
+	app.use(notFoundHandler);
+	app.use(errorHandler);
+
+	return app;
+};
+
+const app = createApp();
+
+module.exports = { createApp, app };

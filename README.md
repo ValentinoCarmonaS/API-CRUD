@@ -3,27 +3,39 @@
 ![Build Status](https://github.com/ValentinoCarmonaS/API-CRUD/actions/workflows/ci.yml/badge.svg)
 [![Codecov](https://codecov.io/gh/ValentinoCarmonaS/API-CRUD/branch/main/graph/badge.svg)](https://codecov.io/gh/ValentinoCarmonaS/API-CRUD)
 
-A **RESTful API** built with **Node.js**, **Express**, and **MongoDB**,
-implementing the **MVC** pattern. It supports **CRUD** operations for user
-management and includes **JWT authentication** for secure access. Designed for
-scalability, thoroughly tested, and easy to deploy.
+A **RESTful User Management API** built with **Node.js**, **Express 5**, and
+**MongoDB**, featuring **JWT authentication (HS256)**, **RBAC + ownership
+authorization**, strict input validation, HTTP security hardening, and
+self-contained **Jest + Supertest** testing with `mongodb-memory-server`.
 
-## 🚀 Features
+## Features
 
-- **CRUD Operations**: Create, read, update, and delete users.
-- **Authentication**: Secure endpoints with JWT-based authentication.
-- **MongoDB**: NoSQL database integration with MongoDB Atlas.
-- **Testing**: Comprehensive tests with Jest and Supertest (93.75% branch
-  coverage).
-- **Docker**: Containerized setup for easy deployment.
+- **User CRUD**: Create, list (paginated & filtered), read, replace (`PUT`),
+  partially update (`PATCH`), and delete users.
+- **Authentication**: Register and login endpoints with `bcrypt` hashing,
+  uniform email normalization (`trim` + `lowercase`), and `HS256` JWTs verified
+  against the database on every request.
+- **Authorization (RBAC)**:
+     - `admin` can create, list, read, update, change roles, and delete users.
+     - `user` can only read, update (without changing `role`), and delete their
+       own account.
+     - The last remaining `admin` cannot be demoted or deleted (`409 Conflict`).
+- **Security hardening**: `helmet`, strict CORS allowlist, `10kb` JSON payload
+  limit, configurable rate limiting (general and auth-strict), fail-fast
+  environment validation, sanitized production errors, and non-root Node 22
+  Docker image.
+- **API documentation**: Interactive OpenAPI 3.0 docs at `/api-docs` and updated
+  Postman collection under `docs/`.
+- **Self-contained testing**: Unit and integration suites run against an
+  in-memory MongoDB instance with enforced 85%+ global coverage thresholds.
 
-## 📋 Prerequisites
+## Prerequisites
 
-- **Node.js** v16+
-- **Docker** and **Docker Compose** (optional, for containerized setup)
-- **MongoDB Atlas** account or local MongoDB instance
+- **Node.js** 20+ (22 LTS recommended)
+- **MongoDB** instance (local or Atlas) for running the server
+- **Docker** and **Docker Compose** (optional)
 
-## 🛠️ Installation
+## Installation
 
 1. Clone the repository:
 
@@ -38,85 +50,136 @@ scalability, thoroughly tested, and easy to deploy.
       npm install
       ```
 
-3. Create a `.env` file in the root directory with:
+3. Copy `.env.example` to `.env` and fill in your values:
+
       ```bash
-      PORT=3000
-      MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.mongodb.net/api-crud?retryWrites=true&w=majority
-      JWT_SECRET=your_jwt_secret
+      cp .env.example .env
       ```
 
-## ▶️ Running the API
+## Environment variables
 
-- **Locally**:
+| Variable               | Required                  | Default                    | Description                                              |
+| ---------------------- | ------------------------- | -------------------------- | -------------------------------------------------------- |
+| `PORT`                 | No                        | `3000`                     | HTTP listening port                                      |
+| `NODE_ENV`             | No                        | `development`              | `development`, `test`, or `production`                   |
+| `DB_URI`               | Yes (outside `test`)      | -                          | MongoDB connection string                                |
+| `JWT_SECRET`           | Yes (32+ chars in `prod`) | -                          | Secret key for signing/verifying HS256 JWTs              |
+| `JWT_EXPIRES_IN`       | No                        | `1h`                       | JWT expiration duration                                  |
+| `CORS_ORIGIN`          | No                        | `""`                       | Comma-separated allowlist of allowed origins             |
+| `APP_URL`              | No                        | `http://localhost:<PORT>`  | Base URL shown in OpenAPI/Swagger                        |
+| `RATE_LIMIT_ENABLED`   | No                        | `true` (`false` in `test`) | Enables or disables rate limiting                        |
+| `RATE_LIMIT_WINDOW_MS` | No                        | `900000`                   | Rate limiting window in milliseconds (15 minutes)        |
+| `RATE_LIMIT_MAX`       | No                        | `100`                      | Max requests per window on `/api`                        |
+| `AUTH_RATE_LIMIT_MAX`  | No                        | `10`                       | Max requests per window on `/api/auth`                   |
+| `ADMIN_NAME`           | Only for `seed:admin`     | -                          | Initial admin display name (2-50 chars)                  |
+| `ADMIN_EMAIL`          | Only for `seed:admin`     | -                          | Initial admin email                                      |
+| `ADMIN_PASSWORD`       | Only for `seed:admin`     | -                          | Initial admin password (8-72 chars, letter and a number) |
+
+## Running the API
+
+- **Production mode**:
 
      ```bash
      npm start
      ```
 
-     The API will be available at `http://localhost:3000/api`.
+- **Development mode (with reload)**:
+
+     ```bash
+     npm run dev
+     ```
+
+- **Seed the initial admin account (idempotent)**:
+
+     ```bash
+     npm run seed:admin
+     ```
 
 - **With Docker**:
+
      ```bash
      make build
      make up
      ```
-     Stop containers with:
-     ```bash
-     make down
-     ```
 
-## 🧪 Testing
+     Stop containers with `make down`.
 
-Run tests with Docker:
+## Testing and formatting
 
-```bash
-make test
-```
-
-Or run test with npm:
+Run the full unit and integration suite (no external MongoDB or `.env`
+required):
 
 ```bash
 npm test
 ```
 
-- Tests cover authentication, user CRUD, and global middleware logic.
-- Coverage: 93.75% branches, 98.64% statements.
-- View detailed reports in `coverage/lcov-report/index.html`.
+Check and apply formatting:
 
-## 📚 API Endpoints
+```bash
+npm run format:check
+npm run format
+```
 
-- **Auth**:
-     - `POST /api/auth/register`: Register a new user.
+Coverage reports are generated in `coverage/lcov-report/index.html`.
+
+## API endpoints
+
+All success responses follow `{ success: true, message, data }`. Error responses
+follow `{ success: false, message }` (with `errors: [{ field, message }]` on
+`400` validation failures). User objects always expose `id` and omit `_id` and
+`password`.
+
+- **System**:
+     - `GET /health`: Service and database health status (`200` or `503`).
+     - `GET /api-docs`: Interactive Swagger UI documentation.
+- **Authentication** (public, rate-limited):
+     - `POST /api/auth/register`: Register a new user (always assigned
+       `role: "user"`).
      - `POST /api/auth/login`: Authenticate and receive a JWT.
-- **Users** (JWT required):
-     - `GET /api/users`: List all users.
-     - `GET /api/users/:id`: Get a user by ID.
-     - `POST /api/users`: Create a user.
-     - `PUT /api/users/:id`: Update a user.
-     - `DELETE /api/users/:id`: Delete a user.
+- **Users** (Bearer JWT required):
+     - `POST /api/users`: Create a user (`admin` only).
+     - `GET /api/users`: List users with `?page=1&limit=10&role=user|admin`
+       (`admin` only).
+     - `GET /api/users/:id`: Fetch a user (`admin` or account owner).
+     - `PUT /api/users/:id`: Replace `name` and `email`; `password`/`role`
+       optional (`admin` or owner; `role` is `admin`-only).
+     - `PATCH /api/users/:id`: Partially update at least one allowed field
+       (`admin` or owner; `role` is `admin`-only).
+     - `DELETE /api/users/:id`: Delete a user (`admin` or owner; cannot delete
+       the last `admin`).
 
-For detailed endpoint documentation, refer to the
-[API specification](docs/api-spec.md).
+## Project structure
 
-## 🗂️ Project Structure
-
-```
+```text
 API-CRUD/
+├── docs/
+│   ├── API-CRUD.postman_environment.json
+│   ├── API-CRUD_TP.postman_collection.json
+│   └── auditoria-y-refactorizacion/
 ├── src/
-│   ├── config/         # Database and environment setup
-│   ├── controllers/    # Business logic for endpoints
-│   ├── middlewares/    # Authentication and validation
-│   ├── models/         # MongoDB schemas
-│   ├── routes/         # API endpoint definitions
-│   ├── tests/          # Jest and Supertest tests
-│   └── app.js          # Express app setup
-├── .env                # Environment variables
-├── Dockerfile          # Docker configuration
-├── docker-compose.yml  # Docker Compose setup
-├── Makefile            # Automation scripts
-└── package.json        # Dependencies and scripts
+│   ├── config/          # Environment validation and MongoDB connection
+│   ├── controllers/     # HTTP handlers and OpenAPI annotations
+│   ├── middlewares/     # Auth, RBAC, validation, rate limiting, error handling
+│   ├── models/          # Mongoose schemas and serialization rules
+│   ├── routes/          # Explicit Express routers
+│   ├── tests/
+│   │   ├── helpers/     # In-memory MongoDB test helper
+│   │   ├── integration/ # End-to-end HTTP integration tests
+│   │   └── unit/        # Isolated unit tests
+│   ├── utils/           # AppError and seedAdmin CLI
+│   ├── app.js           # Pure Express app factory
+│   └── server.js        # Fail-fast bootstrap and graceful shutdown
+├── swagger/
+│   └── swagger.js       # OpenAPI 3.0 configuration
+├── .dockerignore
+├── .env.example
+├── docker-compose.yml
+├── Dockerfile
+├── jest.config.js
+├── Makefile
+└── package.json
 ```
 
-## 📜 License
+## License
 
 [MIT](LICENSE)

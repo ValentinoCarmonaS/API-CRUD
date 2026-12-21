@@ -4,3 +4,5 @@ coverage/
 .env.test
 npm-debug.log
 .DS_Store
+
+.agents/mcp_config.json
