@@ -72,7 +72,7 @@
 - [X] T036 [P] [US5] Actualizar `.github/workflows/ci.yml` para ejecutar `npm ci`, `npm run format:check` y `npm test` en Node 22 sin secretos de Atlas
 - [X] T037 [P] [US5] Actualizar esquemas OpenAPI, `APP_URL`, licencia `MIT` y `bearerAuth` en `swagger/swagger.js`, y sincronizar anotaciones JSDoc en `src/controllers/auth.js` y `src/controllers/users.js`
 - [X] T038 [P] [US5] Actualizar `README.md` en inglés eliminando el enlace roto a `docs/api-spec.md`, documentando RBAC, variables de entorno, `seed:admin`, paginación y pruebas en memoria
-- [ ] T039 [P] [US5] Actualizar colección y entorno Postman en `docs/API-CRUD_TP.postman_collection.json` y `docs/API-CRUD.postman_environment.json` al contrato unificado con autenticación JWT
+- [X] T039 [P] [US5] Actualizar colección y entorno Postman en `docs/API-CRUD_TP.postman_collection.json` y `docs/API-CRUD.postman_environment.json` al contrato unificado con autenticación JWT
 
 ## Fase 8: polish, verificación final y pull request
 
