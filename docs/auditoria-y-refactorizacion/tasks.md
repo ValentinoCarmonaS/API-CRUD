@@ -33,7 +33,7 @@
 
 - [X] T018 [US1] Implementar validadores estrictos con `.isString()`, política de contraseña (8-72 caracteres, letra y número) y normalización `trim` + `toLowerCase` para registro y login en `src/middlewares/validateUser.js`
 - [X] T019 [US1] Refactorizar `authenticate` en `src/middlewares/auth.js` para verificar JWT con algoritmo `HS256`, comprobar existencia del usuario en DB y adjuntar `req.user` con rol vigente
-- [ ] T020 [US1] Refactorizar `registerUser` y `loginUser` en `src/controllers/auth.js` con allowlist explícita, `role: 'user'` forzado, `.select('+password')`, sin consulta duplicada y sin `password` ni `_id` en respuesta
+- [X] T020 [US1] Refactorizar `registerUser` y `loginUser` en `src/controllers/auth.js` con allowlist explícita, `role: 'user'` forzado, `.select('+password')`, sin consulta duplicada y sin `password` ni `_id` en respuesta
 - [ ] T021 [US1] Conectar validadores en orden correcto y eliminar `express.json()` redundante en `src/routes/auth.js`
 - [ ] T022 [P] [US1] Escribir tests unitarios de `authenticate` en `src/tests/unit/authMiddleware.test.js`
 - [ ] T023 [US1] Crear tests de integración de registro, login, normalización Gmail, política de contraseña, `409` y rechazo de NoSQL injection en `src/tests/integration/auth.test.js`
