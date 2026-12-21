@@ -56,6 +56,36 @@ const authenticate = async (req, _res, next) => {
 	}
 };
 
+/**
+ * Restricts access to requests whose authenticated user holds one of the allowed roles.
+ */
+const authorizeRoles =
+	(...allowedRoles) =>
+	(req, _res, next) => {
+		if (!req.user || !allowedRoles.includes(req.user.role)) {
+			return next(
+				new AppError('Insufficient permissions', 403)
+			);
+		}
+		return next();
+	};
+
+/**
+ * Allows access only to admins or the owner of the target resource ID.
+ * Runs before database lookups to prevent user ID enumeration.
+ */
+const authorizeAdminOrSelf = (req, _res, next) => {
+	if (
+		!req.user ||
+		(req.user.role !== 'admin' && req.user.id !== req.params.id)
+	) {
+		return next(new AppError('Insufficient permissions', 403));
+	}
+	return next();
+};
+
 module.exports = {
-	authenticate
+	authenticate,
+	authorizeRoles,
+	authorizeAdminOrSelf
 };
