@@ -21,7 +21,7 @@
 - [X] T010 Refactorizar esquema `User` con `select: false`, longitudes, normalización `trim` + `lowercase`, hook `pre('save')` y serialización `toJSON`/`toObject` en `src/models/nosql/user.js`
 - [X] T011 [P] Crear limitadores general (`/api`) y estricto (`/api/auth`) configurables por entorno en `src/middlewares/rateLimiter.js`
 - [X] T012 [P] Reemplazar carga dinámica `fs.readdirSync` por registro explícito de routers `/auth` y `/users` en `src/routes/index.js`
-- [ ] T013 Refactorizar `src/app.js` como factory pura (`createApp` + `app`) con `helmet`, `x-powered-by` deshabilitado, CORS allowlist, límite JSON `10kb`, `GET /health`, rate limiters, rutas, `404` y `errorHandler`
+- [X] T013 Refactorizar `src/app.js` como factory pura (`createApp` + `app`) con `helmet`, `x-powered-by` deshabilitado, CORS allowlist, límite JSON `10kb`, `GET /health`, rate limiters, rutas, `404` y `errorHandler`
 - [ ] T014 Refactorizar `src/tests/setup.js` con `mongodb-memory-server` y eliminar suites legacy (`src/tests/app.test.js`, `src/tests/auth.test.js`, `src/tests/users.test.js`)
 - [ ] T015 [P] Escribir tests unitarios de configuración y entorno en `src/tests/unit/env.test.js`
 - [ ] T016 [P] Escribir tests unitarios del modelo `User` en `src/tests/unit/userModel.test.js`
