@@ -108,11 +108,17 @@ const buildSwaggerOptions = (env = process.env) => ({
 					properties: {
 						email: {
 							type: 'string',
-							format: 'email'
+							format: 'email',
+							example: 'JohnDoe@example.com'
 						},
 						password: {
-							type: 'string'
+							type: 'string',
+							example: 'Password123'
 						}
+					},
+					example: {
+						email: 'JohnDoe@example.com',
+						password: 'Password123'
 					}
 				},
 				RegisterRequest: {
@@ -122,19 +128,27 @@ const buildSwaggerOptions = (env = process.env) => ({
 						name: {
 							type: 'string',
 							minLength: 2,
-							maxLength: 50
+							maxLength: 50,
+							example: 'John Doe'
 						},
 						email: {
 							type: 'string',
-							format: 'email'
+							format: 'email',
+							example: 'JohnDoe@example.com'
 						},
 						password: {
 							type: 'string',
 							minLength: 8,
 							maxLength: 72,
 							description:
-								'Must contain at least one letter and one number'
+								'Must contain at least one letter and one number',
+							example: 'Password123'
 						}
+					},
+					example: {
+						name: 'John Doe',
+						email: 'JohnDoe@example.com',
+						password: 'Password123'
 					}
 				},
 				CreateUserRequest: {

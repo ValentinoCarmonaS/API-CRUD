@@ -25,6 +25,9 @@ const signToken = user => {
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/LoginRequest'
+ *           example:
+ *             email: "JohnDoe@example.com"
+ *             password: "Password123"
  *     responses:
  *       200:
  *         description: Login successful
@@ -100,6 +103,10 @@ const loginUser = async (req, res, next) => {
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/RegisterRequest'
+ *           example:
+ *             name: "John Doe"
+ *             email: "JohnDoe@example.com"
+ *             password: "Password123"
  *     responses:
  *       201:
  *         description: User registered successfully
