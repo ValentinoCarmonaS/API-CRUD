@@ -18,7 +18,7 @@
 - [X] T007 [P] Refactorizar conexión/desconexión sin silenciar errores en `src/config/mongo.js`
 - [X] T008 [P] Crear clase de error operacional en `src/utils/appError.js`
 - [X] T009 [P] Crear manejador centralizado de errores y 404 en `src/middlewares/errorHandler.js`
-- [ ] T010 Refactorizar esquema `User` con `select: false`, longitudes, normalización `trim` + `lowercase`, hook `pre('save')` y serialización `toJSON`/`toObject` en `src/models/nosql/user.js`
+- [X] T010 Refactorizar esquema `User` con `select: false`, longitudes, normalización `trim` + `lowercase`, hook `pre('save')` y serialización `toJSON`/`toObject` en `src/models/nosql/user.js`
 - [ ] T011 [P] Crear limitadores general (`/api`) y estricto (`/api/auth`) configurables por entorno en `src/middlewares/rateLimiter.js`
 - [ ] T012 [P] Reemplazar carga dinámica `fs.readdirSync` por registro explícito de routers `/auth` y `/users` en `src/routes/index.js`
 - [ ] T013 Refactorizar `src/app.js` como factory pura (`createApp` + `app`) con `helmet`, `x-powered-by` deshabilitado, CORS allowlist, límite JSON `10kb`, `GET /health`, rate limiters, rutas, `404` y `errorHandler`
